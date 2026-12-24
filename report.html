@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>TraceLoom · 结构分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#16253e;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#12213b;color:white}header div,main{max-width:1220px;margin:auto;padding:19px 30px}
+header div,.bar,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header span{margin-left:auto;color:#9de4cf;font-size:12px}
+b{font-size:20px;letter-spacing:-.5px}b i{color:#61e6c6}h1{margin:.3em 0 0;font-size:27px;overflow-wrap:anywhere}
+small{font:12px/2 monospace;overflow-wrap:anywhere;color:#66768b}nav{margin:9px 0 24px}
+button,input,select{background:white;border:1px solid #d8dfe9;padding:9px 14px;border-radius:7px;color:inherit;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover{border-color:#169a81}button.active{background:#136d63;color:white;border-color:#136d63}
+.bar{margin:20px 0 12px}input{flex:1;min-width:160px}
+table{width:100%;table-layout:fixed;border-spacing:0}td,th{text-align:left;padding:12px 16px;border-bottom:1px solid #e8edf2;vertical-align:top;overflow-wrap:anywhere}
+td{font:14px/1.65 ui-monospace,Consolas,monospace}td:first-child{color:#126e67;font:13px/1.65 system-ui}
+th{color:#425570;background:#e9eff6;font-size:13px}section{background:white;border:1px solid #dfe5ee;border-radius:10px;overflow:hidden}
+aside:not(:empty){padding:10px 14px;background:#fff5dc;border-left:3px solid #d6a03e;margin:14px 0}
+footer{padding:14px;text-align:center;color:#576479}#summary{color:#136d63;font-weight:bold}
+@media(max-width:680px){header div,main{padding:14px}th,td{padding:8px 5px;font-size:12px}button{padding:6px}h1{font-size:21px}}
+</style>
+<header><div><b><i>◫</i> TraceLoom</b>　结构分析报告<span>● 离线报告　/　01</span></div></header>
+<main><nav></nav><div id="summary"></div><h1></h1><small></small><aside></aside>
+<div class="bar"><select aria-label="分类"></select><input placeholder="搜索表名、字段、步骤或依赖库…" aria-label="搜索"><button id="reset">重置</button></div>
+<section><table><colgroup><col style="width:18%"><col style="width:25%"><col style="width:21%"><col></colgroup>
+<thead><tr><th>类别</th><th>对象 / 上游</th><th>属性 / 关系</th><th>结果 / 下游</th></tr></thead><tbody></tbody></table>
+<footer></footer></section><div class="bar"><button id="prev">上一页</button><button id="next">下一页</button></div>
+<small>查询规则中的 ? 代表已隐藏的字面量。字段来源为静态推断，请核对原文件。</small></main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+const $=x=>document.querySelector(x),all=JSON.parse($('#data').textContent);
+let t,p=0;const sel=$('select'),box=$('input'),size=80;
+function show(){
+ const q=box.value.trim().toLowerCase();
+ const m=t.rows.filter(r=>(!sel.value||r[0]===sel.value)&&(!q||r.join(' ').toLowerCase().includes(q)));
+ const body=$('tbody');body.replaceChildren();
+ for(const row of m.slice(p*size,p*size+size)){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}
+ $('footer').textContent=m.length?'匹配 '+m.length+' 条　·　第 '+(p+1)+' / '+Math.ceil(m.length/size)+' 页':'没有匹配的记录';
+ $('#prev').disabled=p===0;$('#next').disabled=(p+1)*size>=m.length;
+}
+function choose(i){
+ t=all[i]; $('h1').textContent=t.file;$('small').textContent=t.sha256?'SHA-256  '+t.sha256:'';
+ $('aside').textContent=t.notes.join('　'); const groups=[...new Set(t.rows.map(r=>r[0]))];
+ $('#summary').textContent=t.kind+'　/　'+groups.length+' 类　/　'+t.rows.length+' 条';
+ sel.replaceChildren(new Option('全部分类',''),...groups.map(x=>new Option(x,x)));
+ [...$('nav').children].forEach((b,j)=>b.classList.toggle('active',i===j));box.value='';p=0;show()
+}
+all.forEach((a,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'　'+a.file;b.onclick=()=>choose(i);$('nav').append(b)});
+box.oninput=sel.onchange=()=>{p=0;show()};$('#prev').onclick=()=>{p--;show()};$('#next').onclick=()=>{p++;show()};
+$('#reset').onclick=()=>{sel.value=box.value='';p=0;show()};choose(0)
+</script></html>

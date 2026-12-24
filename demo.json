@@ -1,0 +1,222 @@
+[
+  {
+    "file": "revenue.sql",
+    "kind": "SQL",
+    "sha256": "5e54dda3a57847fc1141848ee9d3503ffbfc046f12859abaf7e91c381866ab50",
+    "rows": [
+      [
+        "字段",
+        "sales.orders",
+        "order_id",
+        "BIGINT"
+      ],
+      [
+        "字段",
+        "sales.orders",
+        "customer_id",
+        "BIGINT"
+      ],
+      [
+        "字段",
+        "sales.orders",
+        "paid",
+        "DECIMAL(12, 2)"
+      ],
+      [
+        "字段",
+        "sales.orders",
+        "status",
+        "VARCHAR(16)"
+      ],
+      [
+        "写入或定义",
+        "#1",
+        "create",
+        "sales.orders"
+      ],
+      [
+        "字段",
+        "sales.customers",
+        "id",
+        "BIGINT"
+      ],
+      [
+        "字段",
+        "sales.customers",
+        "city",
+        "VARCHAR(40)"
+      ],
+      [
+        "写入或定义",
+        "#2",
+        "create",
+        "sales.customers"
+      ],
+      [
+        "写入或定义",
+        "#3",
+        "insert",
+        "mart.revenue_by_city"
+      ],
+      [
+        "表依赖",
+        "sales.customers",
+        "#3",
+        "mart.revenue_by_city"
+      ],
+      [
+        "表依赖",
+        "sales.orders",
+        "#3",
+        "mart.revenue_by_city"
+      ],
+      [
+        "查询规则",
+        "mart.revenue_by_city",
+        "Join",
+        "JOIN sales.customers AS c ON s.customer_id = c.id"
+      ],
+      [
+        "查询规则",
+        "mart.revenue_by_city",
+        "Where",
+        "WHERE status = ?"
+      ],
+      [
+        "查询规则",
+        "mart.revenue_by_city",
+        "Group",
+        "GROUP BY c.city"
+      ],
+      [
+        "字段来源",
+        "mart.revenue_by_city",
+        "city",
+        "sales.customers.city"
+      ],
+      [
+        "字段来源",
+        "mart.revenue_by_city",
+        "gross",
+        "sales.orders.paid"
+      ]
+    ],
+    "notes": []
+  },
+  {
+    "file": "daily.ktr",
+    "kind": "KTR",
+    "sha256": "8a37ebceae52def16fa37d1ab4f4e77344c5450bff6d8070e168874dbc0abfb7",
+    "rows": [
+      [
+        "流程",
+        "读取订单",
+        "启用",
+        "重命名"
+      ],
+      [
+        "流程",
+        "重命名",
+        "启用",
+        "同步明细"
+      ],
+      [
+        "步骤",
+        "读取订单",
+        "TableInput",
+        "ReadOnly"
+      ],
+      [
+        "步骤",
+        "重命名",
+        "SelectValues",
+        ""
+      ],
+      [
+        "字段映射",
+        "重命名",
+        "paid",
+        "amount"
+      ],
+      [
+        "步骤",
+        "同步明细",
+        "TableOutput",
+        ""
+      ],
+      [
+        "关联表",
+        "同步明细",
+        "TableOutput",
+        "mart.daily_orders"
+      ],
+      [
+        "字段映射",
+        "同步明细",
+        "amount",
+        "total"
+      ],
+      [
+        "可达输出",
+        "读取订单",
+        "同步明细",
+        "mart.daily_orders"
+      ],
+      [
+        "表依赖",
+        "sales.orders",
+        "读取订单 #1",
+        "读取订单 #1"
+      ],
+      [
+        "字段来源",
+        "读取订单 #1",
+        "order_id",
+        "sales.orders.order_id"
+      ],
+      [
+        "字段来源",
+        "读取订单 #1",
+        "paid",
+        "sales.orders.paid"
+      ]
+    ],
+    "notes": [
+      "仅展示静态流程与可达输出，未执行变量替换、脚本或子任务。"
+    ]
+  },
+  {
+    "file": "main.kjb",
+    "kind": "KJB",
+    "sha256": "7380e3f33b6e209d14320e273071ae0b97581a13c013faa2b84449a38b297d73",
+    "rows": [
+      [
+        "流程",
+        "开始",
+        "无条件",
+        "每日归档"
+      ],
+      [
+        "步骤",
+        "开始",
+        "SPECIAL",
+        ""
+      ],
+      [
+        "步骤",
+        "每日归档",
+        "TRANS",
+        ""
+      ],
+      [
+        "子任务",
+        "每日归档",
+        "TRANS",
+        "daily.ktr"
+      ]
+    ],
+    "notes": [
+      "仅展示静态流程与可达输出，未执行变量替换、脚本或子任务。"
+    ]
+  }
+]
